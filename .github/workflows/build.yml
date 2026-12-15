@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  fip:
+    name: ${{ matrix.soc }}_${{ matrix.board }}${{ matrix.multi_layout == '1' && ' (multi-layout)' || '' }} [${{ matrix.uboot_dir }} + ${{ matrix.atf_dir }}]
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { soc: mt7981, board: wr30u, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
+          - { soc: mt7981, board: cmcc_rax3000m-emmc, multi_layout: '0', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
+          - { soc: mt7981, board: ruijie_rg-x30e-pro, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
+          - { soc: mt7986, board: redmi_ax6000, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
+          - { soc: mt7981, board: ruijie_rg-x30e-pro, multi_layout: '0', uboot_dir: uboot-mtk-20220606, atf_dir: atf-20220606-637ba581b }
+          - { soc: mt7981, board: wr30u, multi_layout: '1', uboot_dir: uboot-mtk-20220606, atf_dir: atf-20220606-637ba581b }
+          - { soc: mt7981, board: wr30u, multi_layout: '0', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20250711 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential flex bison libssl-dev device-tree-compiler python3
+
+      - name: Build
+        env:
+          SOC: ${{ matrix.soc }}
+          BOARD: ${{ matrix.board }}
+          MULTI_LAYOUT: ${{ matrix.multi_layout }}
+          UBOOT_DIR: ${{ matrix.uboot_dir }}
+          ATF_DIR: ${{ matrix.atf_dir }}
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.soc }}_${{ matrix.board }}-ml${{ matrix.multi_layout }}-${{ matrix.uboot_dir }}-${{ matrix.atf_dir }}
+          path: output/*.bin
+
+  uboot-20250711-failsafe:
+    name: uboot-mtk-20250711 mt7981_rfb with WEBUI_FAILSAFE
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential flex bison libssl-dev device-tree-compiler python3 python3-setuptools swig libgnutls28-dev
+
+      - name: Build u-boot
+        working-directory: uboot-mtk-20250711
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+        run: |
+          make mt7981_rfb_defconfig
+          echo "CONFIG_WEBUI_FAILSAFE=y" >> .config
+          make olddefconfig
+          grep -q '^CONFIG_WEBUI_FAILSAFE=y' .config
+          make -j "$(nproc)"
+
+  failsafe-js:
+    name: failsafe JS syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in uboot-mtk-*/failsafe/fsdata/*.js; do
+            echo "node --check $f"
+            node --check "$f"
+          done
