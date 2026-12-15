@@ -16,9 +16,15 @@ function ajax(opt) {
     })
 
     xmlhttp.onreadystatechange = function() {
-        if (xmlhttp.readyState == 4 && xmlhttp.status == 200) {
+        if (xmlhttp.readyState != 4)
+            return;
+
+        // status is 0 on network error, timeout or abort
+        if (xmlhttp.status == 200) {
             if (opt.done)
                 opt.done(xmlhttp.responseText);
+        } else if (opt.fail) {
+            opt.fail(xmlhttp.status);
         }
     }
 
@@ -46,11 +52,16 @@ function getmtdlayoutlist() {
             if (mtd_layout_list == "error")
                 return;
 
+            var cur = document.getElementById('current_mtd_layout');
+            var e = document.getElementById('mtd_layout_label');
+
+            // pages such as initramfs.html have no layout selector
+            if (!cur || !e)
+                return;
+
             var mtd_layout = mtd_layout_list.split(';');
 
-            document.getElementById('current_mtd_layout').innerHTML = "Current mtd layout: " + mtd_layout[0];
-
-            var e = document.getElementById('mtd_layout_label');
+            cur.innerHTML = "Current mtd layout: " + mtd_layout[0];
 
             for (var i=1; i<mtd_layout.length; i++) {
                 if (mtd_layout[i].length > 0) {
@@ -110,6 +121,9 @@ function upload(name) {
 
                 document.getElementById('upgrade').style.display = 'block';
             }
+        },
+        fail: function(status) {
+            location = '/fail.html';
         },
         progress: function(e) {
             var percentage = parseInt(e.loaded / e.total * 100)
