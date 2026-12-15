@@ -116,6 +116,11 @@ static void upload_handler(enum httpd_uri_handler_status status,
 	if (status != HTTP_CB_NEW)
 		return;
 
+#ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
+	/* Do not carry a layout label over from an earlier upload */
+	mtd_layout_label = NULL;
+#endif
+
 	response->status = HTTP_RESP_STD;
 	response->info.code = 200;
 	response->info.connection_close = 1;
@@ -185,12 +190,12 @@ done:
 #ifdef CONFIG_MEDIATEK_MULTI_MTD_LAYOUT
 	if (mtd) {
 		mtd_layout_label = mtd->data;
-		sprintf(resp, "%zd %s %s", fw->size, md5_str, mtd->data);
+		snprintf(resp, sizeof(resp), "%zd %s %s", fw->size, md5_str, mtd->data);
 	} else {
-		sprintf(resp, "%zd %s", fw->size, md5_str);
+		snprintf(resp, sizeof(resp), "%zd %s", fw->size, md5_str);
 	}
 #else
-	sprintf(resp, "%zd %s", fw->size, md5_str);
+	snprintf(resp, sizeof(resp), "%zd %s", fw->size, md5_str);
 #endif
 
 	response->data = resp;
@@ -338,13 +343,22 @@ static const char *get_mtdlayout_str(void)
 {
 	static char mtd_layout_str[MTD_LAYOUTS_MAXLEN];
 	ofnode node, layout;
+	const char *label;
 
-	sprintf(mtd_layout_str, "%s;", get_mtd_layout_label());
+	snprintf(mtd_layout_str, sizeof(mtd_layout_str), "%s;",
+		 get_mtd_layout_label());
 
 	node = ofnode_path("/mtd-layout");
 	if (ofnode_valid(node) && ofnode_get_child_count(node)) {
 		ofnode_for_each_subnode(layout, node) {
-			strcat(mtd_layout_str, ofnode_read_string(layout, "label"));
+			label = ofnode_read_string(layout, "label");
+			if (!label)
+				continue;
+			/* stop instead of truncating a label */
+			if (strlen(mtd_layout_str) + strlen(label) + 1 >=
+			    sizeof(mtd_layout_str))
+				break;
+			strcat(mtd_layout_str, label);
 			strcat(mtd_layout_str, ";");
 		}
 	}
