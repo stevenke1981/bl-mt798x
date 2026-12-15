@@ -32,7 +32,7 @@ Environment variables:
 |`FIXED_MTDPARTS`|`0` allows changing mtdparts in u-boot (NAND only)|`1`|
 |`TOOLCHAIN`|cross compiler prefix|`$CROSS_COMPILE`, else `aarch64-linux-gnu-`|
 |`UBOOT_DIR`|u-boot source dir|`uboot-mtk-20230718-09eda825`|
-|`ATF_DIR`|ATF source dir|`atf-20240117-bacca82a8`|
+|`ATF_DIR`|ATF source dir|`atf-20260123`|
 |`JOBS`|parallel make jobs|number of CPUs|
 
 `build.sh` can be run from any directory; relative `UBOOT_DIR`/`ATF_DIR` are relative to the script's directory.
@@ -42,8 +42,8 @@ Output files are written to `output/`:
 - `<soc>_<board>-fip[-fixed-parts][-multi-layout].bin`: FIP image (ATF BL31 + u-boot)
 - `<soc>_<board>-bl2.bin`: BL2 image
 
-About the newer ATF trees: `atf-20250711` and `atf-20260123` can be used with `ATF_DIR=atf-20250711` or `ATF_DIR=atf-20260123`
-(their `configs` is a symlink to `atf-20240117-bacca82a8/configs`, so git symlinks must be enabled on Windows).
+About the newer ATF trees: `atf-20260123` is the default; `atf-20250711` can be used with `ATF_DIR=atf-20250711` and the previous default with `ATF_DIR=atf-20240117-bacca82a8`.
+The `configs` of `atf-20250711` and `atf-20260123` is a symlink to `atf-20240117-bacca82a8/configs` (keep that tree; git symlinks must be enabled on Windows).
 `uboot-mtk-20250711` lacks the board defconfigs for these mt7981/mt7986 boards, so it does not work with `build.sh`.
 
 `uboot-mtk-20260123` is MediaTek's mtksoc-20260123 branch (upstream head 99042fe2c08e) with the bl-mt798x patches ported on top

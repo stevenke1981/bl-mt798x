@@ -8,7 +8,8 @@ TOOLCHAIN=${TOOLCHAIN:-${CROSS_COMPILE:-aarch64-linux-gnu-}}
 #UBOOT_DIR=uboot-mtk-20220606
 UBOOT_DIR=${UBOOT_DIR:-uboot-mtk-20230718-09eda825}
 #ATF_DIR=atf-20220606-637ba581b
-ATF_DIR=${ATF_DIR:-atf-20240117-bacca82a8}
+#ATF_DIR=atf-20240117-bacca82a8
+ATF_DIR=${ATF_DIR:-atf-20260123}
 if [ -z "$JOBS" ]; then
 	JOBS=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
 fi
@@ -29,7 +30,7 @@ usage() {
 	echo "  FIXED_MTDPARTS  0 to allow changing mtdparts in u-boot (NAND only, default 1)"
 	echo "  TOOLCHAIN       cross compiler prefix (default \$CROSS_COMPILE, else aarch64-linux-gnu-)"
 	echo "  UBOOT_DIR       u-boot source dir (default uboot-mtk-20230718-09eda825)"
-	echo "  ATF_DIR         ATF source dir (default atf-20240117-bacca82a8)"
+	echo "  ATF_DIR         ATF source dir (default atf-20260123)"
 	echo "  JOBS            parallel make jobs (default: number of CPUs)"
 	echo "Relative UBOOT_DIR/ATF_DIR are relative to the directory of this script."
 	echo ""

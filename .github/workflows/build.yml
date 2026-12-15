@@ -7,12 +7,15 @@ on:
 
 jobs:
   fip:
-    name: ${{ matrix.soc }}_${{ matrix.board }}${{ matrix.multi_layout == '1' && ' (multi-layout)' || '' }} [${{ matrix.uboot_dir }} + ${{ matrix.atf_dir }}]
+    name: ${{ matrix.soc }}_${{ matrix.board }}${{ matrix.multi_layout == '1' && ' (multi-layout)' || '' }} [${{ matrix.uboot_dir || 'default' }} + ${{ matrix.atf_dir || 'default' }}]
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
         include:
+          # build.sh defaults (no UBOOT_DIR/ATF_DIR)
+          - { soc: mt7981, board: ruijie_rg-x30e-pro, multi_layout: '0', uboot_dir: '', atf_dir: '' }
+          - { soc: mt7986, board: jdcloud_re-cp-03, multi_layout: '0', uboot_dir: '', atf_dir: '' }
           - { soc: mt7981, board: wr30u, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
           - { soc: mt7981, board: cmcc_rax3000m-emmc, multi_layout: '0', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
           - { soc: mt7981, board: ruijie_rg-x30e-pro, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20240117-bacca82a8 }
@@ -42,7 +45,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.soc }}_${{ matrix.board }}-ml${{ matrix.multi_layout }}-${{ matrix.uboot_dir }}-${{ matrix.atf_dir }}
+          name: ${{ matrix.soc }}_${{ matrix.board }}-ml${{ matrix.multi_layout }}-${{ matrix.uboot_dir || 'default' }}-${{ matrix.atf_dir || 'default' }}
           path: output/*.bin
 
   uboot-20250711-failsafe:
