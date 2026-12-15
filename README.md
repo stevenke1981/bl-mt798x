@@ -42,14 +42,16 @@ Output files are written to `output/`:
 - `<soc>_<board>-fip[-fixed-parts][-multi-layout].bin`: FIP image (ATF BL31 + u-boot)
 - `<soc>_<board>-bl2.bin`: BL2 image
 
-About the 20250711 trees: `atf-20250711` can be used with `ATF_DIR=atf-20250711`
-(its `configs` is a symlink to `atf-20240117-bacca82a8/configs`, so git symlinks must be enabled on Windows).
+About the newer ATF trees: `atf-20250711` and `atf-20260123` can be used with `ATF_DIR=atf-20250711` or `ATF_DIR=atf-20260123`
+(their `configs` is a symlink to `atf-20240117-bacca82a8/configs`, so git symlinks must be enabled on Windows).
 `uboot-mtk-20250711` lacks the board defconfigs for these mt7981/mt7986 boards, so it does not work with `build.sh`.
 
 `uboot-mtk-20260123` is MediaTek's mtksoc-20260123 branch (upstream head 99042fe2c08e) with the bl-mt798x patches ported on top
 (failsafe web UI, multi MTD layout, glbtn/led_blink/showlayout, extra SPI-NAND chips, EN8811H with embedded firmware).
 Like `uboot-mtk-20250711` it has no board defconfigs for these mt7981/mt7986 routers, so `build.sh` cannot use it for them;
 CI only builds it u-boot-only for MediaTek RFB defconfigs and `mt7987_airpi_h5000m`.
+
+`atf-20260123` is MediaTek's ATF mtksoc-20260123 branch (upstream head 476cf662) with the bl-mt798x SPI-NAND/SNFI patches ported on top.
 
 ---
 

@@ -20,6 +20,9 @@ jobs:
           - { soc: mt7981, board: ruijie_rg-x30e-pro, multi_layout: '0', uboot_dir: uboot-mtk-20220606, atf_dir: atf-20220606-637ba581b }
           - { soc: mt7981, board: wr30u, multi_layout: '1', uboot_dir: uboot-mtk-20220606, atf_dir: atf-20220606-637ba581b }
           - { soc: mt7981, board: wr30u, multi_layout: '0', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20250711 }
+          - { soc: mt7981, board: wr30u, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20260123 }
+          - { soc: mt7981, board: cmcc_rax3000m-emmc, multi_layout: '0', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20260123 }
+          - { soc: mt7986, board: redmi_ax6000, multi_layout: '1', uboot_dir: uboot-mtk-20230718-09eda825, atf_dir: atf-20260123 }
     steps:
       - uses: actions/checkout@v4
 

@@ -95,7 +95,7 @@ esac
 # Use absolute paths from here on
 UBOOT_DIR=$(cd "$UBOOT_DIR" && pwd) || exit 1
 ATF_DIR=$(cd "$ATF_DIR" && pwd) || exit 1
-# atf-20250711/configs is a git symlink, a plain file if symlinks are not checked out
+# atf-20250711/atf-20260123 configs is a git symlink, a plain file if symlinks are not checked out
 [ -d "$ATF_DIR/configs" ] || die "$ATF_DIR/configs is not a directory (git symlink not checked out?)"
 
 if [ "$BOARD" = "list" ]; then
@@ -200,7 +200,7 @@ else
 fi
 # Export bl2 if:
 #  - CONFIG_TARGET_ALL_NO_SEC_BOOT=y: old-style ATF (20220606) without secure boot
-#  - ^_: new-style Kconfig ATF (20240117/20250711), every config line starts
+#  - ^_: new-style Kconfig ATF (20240117/20250711/20260123), every config line starts
 #    with "_", so bl2 is always exported there
 if grep -Eq '(^_|CONFIG_TARGET_ALL_NO_SEC_BOOT=y)' "$ATF_DIR/configs/$ATF_CFG"; then
 	if [ -f "$ATF_DIR/build/$SOC/release/bl2.img" ]; then
