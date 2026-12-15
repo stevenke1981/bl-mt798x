@@ -64,6 +64,53 @@ jobs:
           grep -q '^CONFIG_WEBUI_FAILSAFE=y' .config
           make -j "$(nproc)"
 
+  uboot-20260123:
+    name: uboot-mtk-20260123 ${{ matrix.defconfig }} with bl-mt798x features
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { defconfig: mt7981_spim_nand_nmbm_rfb, nand: '1' }
+          - { defconfig: mt7986_spim_nand_ubi_rfb, nand: '1' }
+          - { defconfig: mt7987_airpi_h5000m, nand: '0' }
+          - { defconfig: mt7988_spim_nand_ubi_rfb, nand: '1' }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu build-essential bc flex bison libssl-dev device-tree-compiler python3 python3-setuptools python3-pyelftools swig libgnutls28-dev uuid-dev
+
+      - name: Configure
+        working-directory: uboot-mtk-20260123
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+          NAND: ${{ matrix.nand }}
+        run: |
+          make ${{ matrix.defconfig }}_defconfig
+          opts="WEBUI_FAILSAFE NET_FORCE_IPADDR MTD_SPI_NAND PHY_AIROHA PHY_AIROHA_EN8811H PHY_REALTEK BUTTON BUTTON_GPIO LED LED_GPIO LED_BLINK POLLER CMD_GL_BTN CMD_SHOW_MTD_LAYOUT"
+          # multi MTD layout needs a NAND board (it depends on !MTK_BOOTMENU_MMC)
+          [ "$NAND" = 1 ] && opts="$opts MEDIATEK_MULTI_MTD_LAYOUT SYS_MTDPARTS_RUNTIME CMD_MTDPARTS"
+          for o in $opts; do echo "CONFIG_$o=y" >> .config; done
+          make olddefconfig
+          missing=
+          for o in $opts; do grep -q "^CONFIG_$o=y" .config || missing="$missing $o"; done
+          if [ -n "$missing" ]; then echo "::error::options dropped by olddefconfig:$missing"; exit 1; fi
+
+      - name: Build u-boot
+        working-directory: uboot-mtk-20260123
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+          NAND: ${{ matrix.nand }}
+        run: |
+          make -j "$(nproc)"
+          objs="u-boot.bin failsafe/failsafe.o net/mtk_httpd.o net/mtk_tcp.o common/poller.o cmd/glbtn.o cmd/led_blink.o cmd/showlayout.o drivers/net/phy/air_en8811h.o drivers/net/phy/realtek.o drivers/mtd/nand/spi/dosilicon.o drivers/mtd/nand/spi/gsto.o drivers/mtd/nand/spi/fmsh.o drivers/mtd/nand/spi/foresee.o"
+          [ "$NAND" = 1 ] && objs="$objs board/mediatek/common/mtd_layout.o"
+          for f in $objs; do test -f "$f" || { echo "::error::$f was not built"; exit 1; }; done
+          ls -l u-boot.bin
+
   failsafe-js:
     name: failsafe JS syntax
     runs-on: ubuntu-latest
