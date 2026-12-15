@@ -25,9 +25,5 @@ u-boot.cfg
 /uboot*/u-boot.lds
 /uboot*/u-boot
 .vscode
-/mkgpt/*.bin
-/mkgpt/*.img
-/mkgpt/bin
-/mkgpt/gpttable
 __pycache__
 output/*

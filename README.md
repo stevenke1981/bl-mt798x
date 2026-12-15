@@ -8,7 +8,7 @@
 ## Prepare
 
 ```
-sudo apt install gcc-aarch64-linux-gnu build-essential flex bison libssl-dev device-tree-compiler qemu-user-static
+sudo apt install gcc-aarch64-linux-gnu build-essential flex bison libssl-dev device-tree-compiler qemu-user-static python3
 ```
 
 ## Build
@@ -19,7 +19,32 @@ eg: SOC=mt7981 BOARD=wr30u MULTI_LAYOUT=1 ./build.sh
 eg: SOC=mt7981 BOARD=cmcc_rax3000m-emmc ./build.sh
 eg: SOC=mt7986 BOARD=redmi_ax6000 MULTI_LAYOUT=1 ./build.sh
 eg: SOC=mt7986 BOARD=jdcloud_re-cp-03 ./build.sh
+eg: SOC=mt7981 BOARD=list ./build.sh
 ```
+
+Environment variables:
+
+|Variable|Description|Default|
+|:----|:----|:----|
+|`SOC`|`mt7981` or `mt7986` (required)||
+|`BOARD`|board name, `list` prints the boards available for `SOC` (required)||
+|`MULTI_LAYOUT`|`1` builds the multi mtd layout u-boot (NAND only)|`0`|
+|`FIXED_MTDPARTS`|`0` allows changing mtdparts in u-boot (NAND only)|`1`|
+|`TOOLCHAIN`|cross compiler prefix|`$CROSS_COMPILE`, else `aarch64-linux-gnu-`|
+|`UBOOT_DIR`|u-boot source dir|`uboot-mtk-20230718-09eda825`|
+|`ATF_DIR`|ATF source dir|`atf-20240117-bacca82a8`|
+|`JOBS`|parallel make jobs|number of CPUs|
+
+`build.sh` can be run from any directory; relative `UBOOT_DIR`/`ATF_DIR` are relative to the script's directory.
+It overwrites `.config` in `UBOOT_DIR` and always does a clean build of both trees.
+
+Output files are written to `output/`:
+- `<soc>_<board>-fip[-fixed-parts][-multi-layout].bin`: FIP image (ATF BL31 + u-boot)
+- `<soc>_<board>-bl2.bin`: BL2 image
+
+About the 20250711 trees: `atf-20250711` can be used with `ATF_DIR=atf-20250711`
+(its `configs` is a symlink to `atf-20240117-bacca82a8/configs`, so git symlinks must be enabled on Windows).
+`uboot-mtk-20250711` lacks the board defconfigs for these mt7981/mt7986 boards, so it does not work with `build.sh`.
 
 ---
 
